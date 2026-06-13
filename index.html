@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>癌症病人治疗经历调查问卷</title>
+<style>
+:root{--primary:#0d9488;--primary-light:#14b8a6;--primary-dark:#0f766e;--accent:#f59e0b;--bg:#f0fdfa;--card:#fff;--text:#1f2937;--text-light:#6b7280;--border:#e5e7eb;--danger:#ef4444;--success:#22c55e;--radius:16px;--shadow:0 4px 20px rgba(0,0,0,0.08)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+#app{min-height:100vh;display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* Progress Bar */
+.progress-bar{position:fixed;top:0;left:0;right:0;height:4px;background:#e5e7eb;z-index:1000}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));transition:width .4s ease;border-radius:0 2px 2px 0}
+
+/* Welcome Page */
+.welcome-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;background:linear-gradient(135deg,#f0fdfa 0%,#ccfbf1 50%,#f0fdfa 100%);position:relative;overflow:hidden}
+.welcome-page::before{content:'';position:absolute;top:-50%;right:-30%;width:300px;height:300px;background:radial-gradient(circle,rgba(13,148,136,0.1) 0%,transparent 70%);border-radius:50%}
+.welcome-page::after{content:'';position:absolute;bottom:-30%;left:-20%;width:250px;height:250px;background:radial-gradient(circle,rgba(20,184,166,0.08) 0%,transparent 70%);border-radius:50%}
+.welcome-content{position:relative;z-index:1;max-width:420px;width:100%}
+.welcome-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 8px 32px rgba(13,148,136,0.3)}
+.welcome-icon svg{width:36px;height:36px;fill:#fff}
+.welcome-title{font-size:22px;font-weight:700;color:var(--primary-dark);margin-bottom:10px;letter-spacing:-0.5px;line-height:1.3}
+.welcome-subtitle{font-size:14px;color:var(--text-light);margin-bottom:20px;line-height:1.6}
+.welcome-note{background:var(--card);border-radius:12px;padding:16px;margin-bottom:24px;text-align:left;box-shadow:0 2px 12px rgba(0,0,0,0.06);border-left:4px solid var(--primary)}
+.welcome-note p{font-size:13px;color:var(--text-light);margin-bottom:6px;line-height:1.6}
+.welcome-note p:last-child{margin-bottom:0}
+.welcome-note strong{color:var(--primary-dark)}
+.btn-primary{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border:none;border-radius:50px;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 4px 16px rgba(13,148,136,0.35);transition:all .3s ease;min-height:52px}
+.btn-primary:active{transform:scale(.97);box-shadow:0 2px 8px rgba(13,148,136,0.25)}
+
+/* Questionnaire Pages */
+.questionnaire-page{flex:1;padding:20px 12px 110px;max-width:600px;margin:0 auto;width:100%}
+.section-title{font-size:18px;font-weight:700;color:var(--primary-dark);margin-bottom:4px;padding-top:4px}
+.section-subtitle{font-size:12px;color:var(--text-light);margin-bottom:16px}
+.question-card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.04);transition:border-color .3s ease}
+.question-card.error{border:2px solid var(--danger)!important;box-shadow:0 0 0 4px rgba(239,68,68,0.1)!important}
+.question-label{font-size:15px;font-weight:600;color:var(--text);margin-bottom:12px;line-height:1.6}
+.question-label .required{color:var(--danger);margin-left:4px}
+.question-note{font-size:12px;color:var(--text-light);margin:-6px 0 10px;font-style:italic}
+.error-msg{color:var(--danger);font-size:13px;margin-top:8px;padding:8px 12px;background:#fef2f2;border-radius:8px;display:none}
+.error-msg.show{display:block}
+
+/* Option buttons */
+.option-list{display:flex;flex-direction:column;gap:8px}
+.option-btn{position:relative;padding:16px 14px;background:#f8fafc;border:2px solid var(--border);border-radius:12px;cursor:pointer;font-size:15px;color:var(--text);transition:all .2s ease;text-align:left;display:flex;align-items:center;gap:12px;-webkit-user-select:none;user-select:none;min-height:52px}
+.option-btn:active{background:#f0fdf9;border-color:var(--primary-light)}
+.option-btn.selected{background:#f0fdf9;border-color:var(--primary);color:var(--primary-dark)}
+.option-indicator{width:24px;height:24px;border:2px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s ease;pointer-events:none}
+.option-btn.selected .option-indicator{border-color:var(--primary);background:var(--primary)}
+.option-indicator::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%;opacity:0;transition:opacity .2s ease}
+.option-btn.selected .option-indicator::after{opacity:1}
+.option-btn.checkbox .option-indicator{border-radius:5px}
+.option-btn.checkbox.selected .option-indicator::after{width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);border-radius:0;background:transparent}
+.option-btn span{pointer-events:none}
+
+/* Star Rating */
+.star-rating{display:flex;gap:8px;justify-content:center;padding:10px 0}
+.star-btn{width:48px;height:48px;border:none;background:transparent;cursor:pointer;font-size:36px;color:#e5e7eb;transition:all .15s ease;line-height:1;-webkit-appearance:none;display:flex;align-items:center;justify-content:center}
+.star-btn.active{color:#f59e0b}
+.star-btn:active{transform:scale(1.25)}
+.rating-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);margin-top:4px;padding:0 2px}
+.rating-row{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.rating-row:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.rating-row.error-row{background:#fef2f2;padding:10px;border-radius:8px;margin-left:-6px;margin-right:-6px}
+.rating-statement{font-size:14px;color:var(--text);margin-bottom:10px;font-weight:500;line-height:1.5}
+.rating-areas{display:flex;gap:12px}
+.rating-area{flex:1;min-width:0}
+.rating-area-title{font-size:12px;color:var(--primary);font-weight:600;text-align:center;margin-bottom:6px}
+
+/* Stack rating areas vertically on narrow screens */
+@media(max-width:360px){
+  .rating-areas{flex-direction:column;gap:8px}
+  .star-btn{width:44px;height:44px;font-size:32px}
+  .star-rating{gap:6px;padding:6px 0}
+}
+
+/* Touchpoint Grid */
+.touchpoint-scenario{background:#f8fafc;border-radius:12px;padding:12px;margin-bottom:12px}
+.touchpoint-scenario.error-scenario{background:#fef2f2;border:2px solid var(--danger)}
+.touchpoint-title{font-size:13px;font-weight:600;color:var(--primary-dark);margin-bottom:8px}
+.touchpoint-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:480px){.touchpoint-grid{grid-template-columns:1fr 1fr 1fr}}
+
+/* City Selector */
+.city-group{margin-bottom:12px}
+.city-group-title{font-size:13px;font-weight:600;color:var(--primary);margin-bottom:6px;padding:6px 10px;background:#f0fdf9;border-radius:8px}
+.city-options{display:flex;flex-wrap:wrap;gap:6px}
+.city-chip{padding:10px 16px;background:#f8fafc;border:1.5px solid var(--border);border-radius:20px;font-size:14px;cursor:pointer;transition:all .2s ease;-webkit-user-select:none;user-select:none;min-height:40px;display:flex;align-items:center}
+.city-chip:active{background:#f0fdf9}
+.city-chip.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Text Input */
+.text-input{width:100%;padding:16px;border:2px solid var(--border);border-radius:12px;font-size:16px;font-family:inherit;transition:border-color .2s ease;-webkit-appearance:none}
+.text-input:focus{outline:none;border-color:var(--primary)}
+.text-input.error-input{border-color:var(--danger)!important;background:#fef2f2}
+
+/* Navigation */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:10px 12px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:999;max-width:600px;margin:0 auto}
+.btn-secondary{flex:1;padding:16px;background:#f8fafc;border:2px solid var(--border);border-radius:50px;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;transition:all .2s ease;min-height:52px}
+.btn-secondary:active{background:#f0f0f0}
+
+/* Terminate / Thank You */
+.result-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
+.result-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px}
+.result-icon.success{background:#dcfce7;color:var(--success)}
+.result-icon.terminate{background:#fee2e2;color:var(--danger)}
+.result-title{font-size:20px;font-weight:700;margin-bottom:10px}
+.result-text{font-size:14px;color:var(--text-light);line-height:1.7;max-width:340px;margin:0 auto 24px}
+
+/* Admin Panel */
+.admin-page{flex:1;padding:16px 12px 24px;max-width:800px;margin:0 auto;width:100%}
+.admin-login{text-align:center;padding:40px 16px}
+.admin-login input{width:100%;max-width:280px;padding:16px;border:2px solid var(--border);border-radius:12px;font-size:16px;margin-bottom:16px;text-align:center;-webkit-appearance:none}
+.admin-login input:focus{outline:none;border-color:var(--primary)}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--card);border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.stat-number{font-size:24px;font-weight:700;color:var(--primary)}
+.stat-label{font-size:12px;color:var(--text-light);margin-top:4px}
+.submissions-table{width:100%;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06);font-size:12px;display:block;overflow-x:auto}
+.submissions-table th{background:#f8fafc;padding:10px;text-align:left;font-weight:600;color:var(--text-light);border-bottom:1px solid var(--border);white-space:nowrap}
+.submissions-table td{padding:10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.submissions-table tr:last-child td{border-bottom:none}
+.submissions-table tr:active{background:#f8fafc}
+.btn-export{padding:10px 16px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+.btn-export:active{opacity:.9}
+.btn-danger{padding:10px 16px;background:var(--danger);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal-content{background:var(--card);border-radius:16px 16px 0 0;padding:20px 16px;max-width:100%;width:100%;max-height:85vh;overflow:auto}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:10px}
+.modal-body{font-size:13px;color:var(--text-light);line-height:1.6;margin-bottom:16px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.detail-grid{display:grid;gap:8px}
+.detail-item{padding:10px;background:#f8fafc;border-radius:8px}
+.detail-key{font-size:11px;color:var(--text-light);margin-bottom:2px}
+.detail-val{font-size:13px;font-weight:600;color:var(--text)}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Additional Mobile Optimizations */
+@media(max-width:375px){
+  .welcome-title{font-size:20px}
+  .welcome-note{padding:14px}
+  .section-title{font-size:17px}
+  .question-card{padding:14px}
+  .question-label{font-size:14px}
+  .option-btn{padding:14px 12px;font-size:14px;min-height:48px}
+  .option-indicator{width:22px;height:22px}
+  .star-btn{width:40px;height:40px;font-size:28px}
+  .city-chip{padding:8px 12px;font-size:13px}
+  .touchpoint-grid{grid-template-columns:1fr}
+  .rating-statement{font-size:13px}
+  .result-title{font-size:18px}
+  .result-text{font-size:13px}
+  .nav-bar{padding:8px 10px calc(14px + env(safe-area-inset-bottom))}
+  .btn-primary,.btn-secondary{padding:14px;font-size:15px;min-height:48px}
+}
+
+@media(max-width:320px){
+  .welcome-title{font-size:18px}
+  .welcome-icon{width:60px;height:60px}
+  .welcome-icon svg{width:30px;height:30px}
+  .questionnaire-page{padding:16px 10px 100px}
+  .section-title{font-size:16px}
+  .star-btn{width:36px;height:36px;font-size:26px}
+  .star-rating{gap:4px}
+}
+
+/* Landscape orientation adjustments for small phones */
+@media(max-height:500px) and (orientation:landscape){
+  .welcome-page{padding:16px}
+  .welcome-icon{margin-bottom:12px}
+  .welcome-title{font-size:18px;margin-bottom:6px}
+  .welcome-subtitle{margin-bottom:12px}
+  .welcome-note{margin-bottom:16px;padding:12px}
+  .result-page{padding:16px}
+  .result-icon{width:48px;height:48px;font-size:24px;margin-bottom:12px}
+  .result-title{font-size:18px}
+  .result-text{font-size:13px;margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- WELCOME -->
+<div id="welcomePage" class="welcome-page">
+<div class="welcome-content">
+<div class="welcome-icon">
+<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+</div>
+<h1 class="welcome-title">癌症病人治疗经历<br>调查问卷</h1>
+<p class="welcome-subtitle">IOC Mainlander Study</p>
+<div class="welcome-note">
+<p>我们正在進行一個有关<strong>癌症病人治疗经历</strong>的调查。感谢您的支持与参与，您的意见和观点对我们非常重要。</p>
+<p>我们将确保数据隐私权的保护和个人数据的安全性。</p>
+<p><strong>问卷需时约15分钟</strong>，如符合本次调查的资格並能完成整份卷，您会获得答谢金。谢谢。</p>
+</div>
+<button class="btn-primary" type="button" onclick="startSurvey()">开始问卷</button>
+</div>
+</div>
+
+<!-- QUESTIONNAIRE -->
+<div id="questionnairePage" class="questionnaire-page hidden">
+<div id="questionContainer"></div>
+<div class="nav-bar">
+<button class="btn-secondary" type="button" id="backBtn" onclick="goBack()">上一步</button>
+<button class="btn-primary" type="button" id="nextBtn" onclick="goNext()" style="flex:2">下一步</button>
+</div>
+</div>
+
+<!-- SCREEN OUT -->
+<div id="screenOutPage" class="result-page hidden">
+<div class="result-icon terminate">&#10005;</div>
+<h2 class="result-title" style="color:var(--danger)">感谢您的参与</h2>
+<p class="result-text">根据您的回答，您不符合本次调查的参与资格。<br>如有疑问，请联系研究团队。</p>
+<button class="btn-primary" type="button" onclick="location.reload()">返回首页</button>
+</div>
+
+<!-- THANK YOU -->
+<div id="thankYouPage" class="result-page hidden">
+<div class="result-icon success">&#10003;</div>
+<h2 class="result-title" style="color:var(--success)">提交成功</h2>
+<p class="result-text">感谢您的参与！您的回答已成功提交。<br>如符合资格，我们的工作人员会尽快与您联系发放答谢金。<br><br><strong>提交编号：<span id="submissionId"></span></strong></p>
+<button class="btn-primary" type="button" onclick="location.reload()">返回首页</button>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLoginPage" class="admin-login hidden">
+<div class="welcome-icon" style="margin-bottom:20px">
+<svg viewBox="0 0 24 24" style="fill:#fff"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+</div>
+<h2 style="margin-bottom:8px">管理员登录</h2>
+<p style="color:var(--text-light);margin-bottom:24px;font-size:14px">请输入管理密码查看数据</p>
+<input type="password" id="adminPassword" placeholder="密码" onkeypress="if(event.key==='Enter')loginAdmin()">
+<button class="btn-primary" type="button" style="max-width:280px;margin:0 auto" onclick="loginAdmin()">登录</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="admin-page hidden">
+<div class="admin-header">
+<h2 style="font-size:20px;color:var(--primary-dark)">数据管理后台</h2>
+<div style="display:flex;gap:8px">
+<button class="btn-export" type="button" onclick="exportCSV()">导出 CSV</button>
+<button class="btn-export" type="button" onclick="exportJSON()">导出 JSON</button>
+<button class="btn-danger" type="button" onclick="clearAllData()">清空数据</button>
+</div>
+</div>
+<div class="admin-stats">
+<div class="stat-card"><div class="stat-number" id="totalCount">0</div><div class="stat-label">总提交数</div></div>
+<div class="stat-card"><div class="stat-number" id="todayCount">0</div><div class="stat-label">今日提交</div></div>
+</div>
+<div id="submissionsTable"></div>
+</div>
+</div>
+
+<script>
+// ==================== DATA & STATE ====================
+const STORAGE_KEY = 'ioc_survey_submissions_v3';
+const PROGRESS_KEY = 'ioc_survey_progress_v3';
+let currentSection = 0;
+let answers = {};
+let isPatient = false;
+
+// ==================== QUESTIONNAIRE DATA ====================
+const sections = [
+{
+  title: 'PART 1: 筛选问题',
+  subtitle: '请先回答以下问题以确认参与资格',
+  questions: [
+    {id:'S1',type:'single',label:'请问您和病人的关系是？',required:true,
+      options:[{value:'1',label:'患者本人'},{value:'2',label:'患者家人/亲属/照顾者'},{value:'3',label:'患者朋友'}]},
+    {id:'S2',type:'single',label:'您有参与选择病人在哪里接受癌症相关的医疗服务吗？',required:true,
+      options:[{value:'1',label:'我是主要决策者'},{value:'2',label:'我不是最主要决策者，不过我有参与决定'},{value:'3',label:'我没有参与决策'}]},
+    {id:'S3',type:'single',label:'()的性别是？',required:true,dynamic:true,
+      options:[{value:'1',label:'男'},{value:'2',label:'女'}]},
+    {id:'S4',type:'single',label:'()初次确诊癌症时的年龄是？',required:true,dynamic:true,
+      options:[{value:'1',label:'18岁以下',terminate:true},{value:'2',label:'18-30岁'},{value:'3',label:'31-45岁'},{value:'4',label:'46-60岁'},{value:'5',label:'61岁以上'}]}
+  ]
+},
+{
+  title: 'PART 2: 治疗地点评价',
+  subtitle: '请为每个地区打分，5分=非常同意，1分=非常不同意',
+  questions: [
+    {id:'A1',type:'rating_matrix',label:'针对以下描述，请为内地和香港分别打分',required:true,
+      areas:['内地','香港'],
+      statements:['我希望在这个地区接受癌症医疗服务','我比较熟悉这个地方','我对这个地区的癌症医疗服务有信心','我會推荐其他癌症病人到这个地区接受治疗']},
+    {id:'A2',type:'rating_matrix',label:'细看下列描述，请为内地和香港分别打分',required:true,
+      areas:['内地','香港'],
+      statements:['医疗機構具有良好的声誉','医生或专家在该领域经验丰富','医护人员能为病人提供贴心的护理','医疗設備先进齐全','治疗方案个性化且多元化','候诊时间合理','收费透明合理','交通方便快捷','语言沟通无障碍','有熟悉我的人可以提供支持','整体就医体验良好']}
+  ]
+},
+{
+  title: 'PART 3: 信息获取渠道',
+  subtitle: '您如何获取有关癌症治疗的资讯？',
+  questions: [
+    {id:'T1',type:'touchpoint_matrix',label:'针对以下情况，您会比较依赖哪些渠道获取信息？（可多选）',required:true,
+      scenarios:['一般癌症科普','寻找医疗机构/医生','在香港接受治疗'],
+      channels:['内地医生','香港医生','亲友','医疗中介','保险公司','病友群','互联网搜索','媒体报导','小红书','微博','微信公众号','抖音/快手','医院官网','在线医疗平台','其他']}
+  ]
+},
+{
+  title: 'PART 4: 香港医疗机构',
+  subtitle: '了解您对香港医疗机构的认知和选择',
+  questions: [
+    {id:'H1',type:'multi',label:'请问您有听说过以下的香港医院或医疗中心吗？（可多选）',required:true,
+      options:['希愈肿瘤中心','香港综合肿瘤中心','仁安医院/仁安肿瘤中心','港怡医院','香港浸信会医院','香港养和医院','ICON癌症中心','聖德肋撒醫院','港安医院','香港中文大學醫院']},
+    {id:'H2',type:'multi',label:'有考虑到以下香港医院接受服务吗？（可多选）',required:false,
+      options:['希愈肿瘤中心','香港综合肿瘤中心','仁安医院/仁安肿瘤中心','港怡医院','香港浸信会医院','香港养和医院','ICON癌症中心','聖德肋撒醫院','港安医院','香港中文大學醫院']},
+    {id:'H3',type:'multi',label:'曾经在哪些香港医院接受过服务？（可多选）',required:false,
+      options:['希愈肿瘤中心','香港综合肿瘤中心','仁安医院/仁安肿瘤中心','港怡医院','香港浸信会医院','香港养和医院','ICON癌症中心','聖德肋撒醫院','港安医院','香港中文大學醫院']},
+    {id:'H4',type:'single',label:'哪一所是主治医院或医疗中心？',required:false,
+      options:['希愈肿瘤中心','香港综合肿瘤中心','仁安医院/仁安肿瘤中心','港怡医院','香港浸信会医院','香港养和医院','ICON癌症中心','聖德肋撒醫院','港安医院','香港中文大學醫院']}
+  ]
+},
+{
+  title: 'PART 5: 基本信息',
+  subtitle: '最后几个问题，帮助我们更好地了解您',
+  questions: [
+    {id:'D1',type:'city',label:'()的居住地区是？',required:true,dynamic:true,
+      groups:{'北方':['北京','天津','济南','郑州','石家庄','沈阳','西安','哈尔滨','长春'],'中部':['山西','河南','安徽','湖北','江西','湖南'],'南方':['上海','南京','杭州','成都','重庆','武汉','长沙','合肥'],'粤港澳大湾区':['广州','深圳','珠海','佛山','东莞','中山','江门','惠州','肇庆','香港','澳门']}},
+    {id:'D2',type:'single',label:'()的年龄是？',required:true,dynamic:true,
+      options:[{value:'1',label:'18岁以下'},{value:'2',label:'18-30岁'},{value:'3',label:'31-45岁'},{value:'4',label:'46-60岁'},{value:'5',label:'61岁以上'}]},
+    {id:'D3',type:'text',label:'联系电话（选填）',required:false,placeholder:'请输入您的联系电话'}
+  ]
+}
+];
+
+// ==================== NAVIGATION ====================
+function showPage(id){
+  var pages = document.querySelectorAll('#app > div:not(.progress-bar)');
+  for(var i=0;i<pages.length;i++) pages[i].classList.add('hidden');
+  document.getElementById(id).classList.remove('hidden');
+}
+function startSurvey(){
+  showPage('questionnairePage');
+  currentSection=0;
+  answers={};
+  loadProgress();
+  renderSection();
+}
+function goBack(){
+  if(currentSection>0){currentSection--;renderSection()}
+  else{showPage('welcomePage')}
+}
+function goNext(){
+  var result = validateCurrent();
+  if(!result.valid){
+    showValidationErrors(result.missing);
+    return;
+  }
+  clearValidationErrors();
+  var ageCheck = validateAgeConsistency();
+  if(!ageCheck.valid){
+    showAgeError(ageCheck);
+    return;
+  }
+  saveProgress();
+  if(checkTerminate()){showPage('screenOutPage');clearProgress();return}
+  currentSection++;
+  if(currentSection>=sections.length){submitSurvey();return}
+  renderSection();
+}
+
+// ==================== VALIDATION ====================
+function validateCurrent(){
+  var sec = sections[currentSection];
+  var missing = [];
+  for(var qi=0; qi<sec.questions.length; qi++){
+    var q = sec.questions[qi];
+    var qMissing = false;
+
+    if(q.type==='single' || q.type==='city' || q.type==='text'){
+      if(q.required && !answers[q.id]){qMissing=true;}
+    }
+    else if(q.type==='multi'){
+      if(q.required && (!answers[q.id] || answers[q.id].length===0)){qMissing=true;}
+    }
+    else if(q.type==='rating_matrix' && q.required){
+      for(var s=0; s<q.statements.length; s++){
+        for(var a=0; a<q.areas.length; a++){
+          var key = q.id+'_'+s+'_'+a;
+          if(!answers[key]){qMissing=true; break;}
+        }
+        if(qMissing) break;
+      }
+    }
+    else if(q.type==='touchpoint_matrix' && q.required){
+      for(var sc=0; sc<q.scenarios.length; sc++){
+        var key = q.id+'_'+sc;
+        if(!answers[key] || answers[key].length===0){qMissing=true; break;}
+      }
+    }
+
+    if(qMissing) missing.push({index:qi,id:q.id,type:q.type,label:q.label});
+  }
+  return {valid:missing.length===0, missing:missing};
+}
+
+function showValidationErrors(missing){
+  var container = document.getElementById('questionContainer');
+  var cards = container.querySelectorAll('.question-card');
+  for(var i=0;i<cards.length;i++) cards[i].classList.remove('error');
+  var errMsgs = container.querySelectorAll('.error-msg');
+  for(var i=0;i<errMsgs.length;i++) errMsgs[i].classList.remove('show');
+
+  var labels = [];
+  for(var i=0;i<missing.length;i++){
+    var m = missing[i];
+    if(cards[m.index]) cards[m.index].classList.add('error');
+    var errDiv = document.getElementById('error-'+m.id);
+    if(errDiv) errDiv.classList.add('show');
+
+    if(m.type==='rating_matrix'){
+      var rowErrors = {};
+      var q = sections[currentSection].questions[m.index];
+      for(var s=0;s<q.statements.length;s++){
+        for(var a=0;a<q.areas.length;a++){
+          var key = m.id+'_'+s+'_'+a;
+          if(!answers[key]){rowErrors[s]=true;break;}
+        }
+      }
+      var rows = document.querySelectorAll('[data-qid="'+m.id+'"] .rating-row');
+      for(var r=0;r<rows.length;r++){
+        if(rowErrors[r]) rows[r].classList.add('error-row');
+      }
+    }
+    if(m.type==='touchpoint_matrix'){
+      var scenErrors = {};
+      var q = sections[currentSection].questions[m.index];
+      for(var sc=0;sc<q.scenarios.length;sc++){
+        var key = m.id+'_'+sc;
+        if(!answers[key] || answers[key].length===0){scenErrors[sc]=true;}
+      }
+      var scens = document.querySelectorAll('[data-qid="'+m.id+'"] .touchpoint-scenario');
+      for(var s=0;s<scens.length;s++){
+        if(scenErrors[s]) scens[s].classList.add('error-scenario');
+      }
+    }
+    labels.push(m.label.substring(0,20)+'...');
+  }
+
+  alert('请完成以下必填问题：\n\n' + labels.join('\n'));
+  if(cards[missing[0].index]){
+    cards[missing[0].index].scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function validateAgeConsistency(){
+  if(currentSection !== sections.length - 1) return {valid:true};
+  var s4 = parseInt(answers.S4,10);
+  var d2 = parseInt(answers.D2,10);
+  if(!s4 || !d2) return {valid:true};
+  if(d2 < s4){
+    var ageMap = {'1':'18岁以下','2':'18-30岁','3':'31-45岁','4':'46-60岁','5':'61岁以上'};
+    return {
+      valid:false,
+      diagnosisAge:ageMap[String(s4)],
+      currentAge:ageMap[String(d2)],
+      qid:'D2'
+    };
+  }
+  return {valid:true};
+}
+function showAgeError(check){
+  var card = document.getElementById('card-'+check.qid);
+  if(card){
+    card.classList.add('error');
+    var errDiv = document.getElementById('error-'+check.qid);
+    if(errDiv){
+      errDiv.textContent = '当前年龄不能小于确诊年龄。您在第1部分选择的「初次确诊癌症时年龄」为「'+check.diagnosisAge+'」，请选择一个大于或等于该范围的选项（当前选择为「'+check.currentAge+'」）。';
+      errDiv.classList.add('show');
+    }
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+function clearValidationErrors(){
+  var container = document.getElementById('questionContainer');
+  var cards = container.querySelectorAll('.question-card');
+  for(var i=0;i<cards.length;i++) cards[i].classList.remove('error');
+  var errMsgs = container.querySelectorAll('.error-msg');
+  for(var i=0;i<errMsgs.length;i++){errMsgs[i].classList.remove('show');errMsgs[i].textContent='请完成此题';}
+  var rows = container.querySelectorAll('.rating-row');
+  for(var i=0;i<rows.length;i++) rows[i].classList.remove('error-row');
+  var scens = container.querySelectorAll('.touchpoint-scenario');
+  for(var i=0;i<scens.length;i++) scens[i].classList.remove('error-scenario');
+}
+
+function checkTerminate(){
+  if(answers.S1==='3'||answers.S2==='3'||(answers.S4==='1'))return true;
+  return false;
+}
+
+// ==================== CLICK HANDLERS ====================
+function handleSingle(el,qid,val,term){
+  answers[qid]=val;
+  var siblings=el.parentElement.querySelectorAll('.option-btn');
+  for(var i=0;i<siblings.length;i++) siblings[i].classList.remove('selected');
+  el.classList.add('selected');
+  saveProgress();
+  if(term==='1'){setTimeout(function(){goNext();},300);}
+}
+function handleMulti(el,qid,val){
+  if(!answers[qid]) answers[qid]=[];
+  var idx=answers[qid].indexOf(val);
+  if(idx>-1){answers[qid].splice(idx,1);el.classList.remove('selected');}
+  else{answers[qid].push(val);el.classList.add('selected');}
+  saveProgress();
+}
+function handleStar(el,key,val){
+  answers[key]=val;
+  var stars=el.parentElement.querySelectorAll('.star-btn');
+  for(var i=0;i<stars.length;i++){
+    if(i<val) stars[i].classList.add('active');
+    else stars[i].classList.remove('active');
+  }
+  saveProgress();
+}
+function handleTouchpoint(el,qid,sc,val){
+  var key=qid+'_'+sc;
+  if(!answers[key]) answers[key]=[];
+  var idx=answers[key].indexOf(val);
+  if(idx>-1){answers[key].splice(idx,1);el.classList.remove('selected');}
+  else{answers[key].push(val);el.classList.add('selected');}
+  saveProgress();
+}
+function handleCity(el,qid,val){
+  var card = document.getElementById('card-'+qid);
+  var allChips = card.querySelectorAll('.city-chip');
+  if(el.classList.contains('selected')){
+    for(var i=0;i<allChips.length;i++) allChips[i].classList.remove('selected');
+    delete answers[qid];
+    saveProgress();
+    return;
+  }
+  for(var i=0;i<allChips.length;i++) allChips[i].classList.remove('selected');
+  el.classList.add('selected');
+  answers[qid]=val;
+  saveProgress();
+}
+function handleText(el,qid){
+  answers[qid]=el.value;
+  saveProgress();
+}
+
+// ==================== RENDERING ====================
+function renderSection(){
+  var sec = sections[currentSection];
+  isPatient = answers.S1==='1';
+  var subject = isPatient?'您':'病人';
+  var container = document.getElementById('questionContainer');
+  var html = '<h2 class="section-title fade-in">'+esc(sec.title)+'</h2><p class="section-subtitle fade-in">'+esc(sec.subtitle)+'</p>';
+
+  for(var qi=0; qi<sec.questions.length; qi++){
+    var q = sec.questions[qi];
+    var label = q.label;
+    if(q.dynamic) label = label.replace('()',subject);
+    html += '<div class="question-card fade-in" id="card-'+q.id+'">';
+    html += '<div class="question-label">'+esc(label)+(q.required?'<span class="required">*</span>':'')+'</div>';
+
+    if(q.type==='single'){
+      html += '<div class="option-list">';
+      for(var oi=0; oi<q.options.length; oi++){
+        var opt = q.options[oi];
+        var val = typeof opt==='string'?opt:opt.value;
+        var lab = typeof opt==='string'?opt:opt.label;
+        var sel = answers[q.id]===val?'selected':'';
+        html += '<div class="option-btn '+sel+'" onclick="handleSingle(this,\''+q.id+'\',\''+escJS(val)+'\',\''+(opt.terminate?'1':'0')+'\')"><div class="option-indicator"></div><span>'+esc(lab)+'</span></div>';
+      }
+      html += '</div>';
+    }
+    else if(q.type==='multi'){
+      html += '<div class="option-list">';
+      var selArr = answers[q.id]||[];
+      for(var oi=0; oi<q.options.length; oi++){
+        var opt = q.options[oi];
+        var sel = selArr.indexOf(opt)>-1?'selected':'';
+        html += '<div class="option-btn checkbox '+sel+'" onclick="handleMulti(this,\''+q.id+'\',\''+escJS(opt)+'\')"><div class="option-indicator"></div><span>'+esc(opt)+'</span></div>';
+      }
+      html += '</div>';
+    }
+    else if(q.type==='rating_matrix'){
+      html += '<div data-qid="'+q.id+'">';
+      for(var s=0; s<q.statements.length; s++){
+        html += '<div class="rating-row">';
+        html += '<div class="rating-statement">'+(s+1)+'. '+esc(q.statements[s])+'</div>';
+        html += '<div class="rating-areas">';
+        for(var a=0; a<q.areas.length; a++){
+          html += '<div class="rating-area"><div class="rating-area-title">'+esc(q.areas[a])+'</div>';
+          var key = q.id+'_'+s+'_'+a;
+          html += renderStars(key,answers[key]||0);
+          html += '</div>';
+        }
+        html += '</div></div>';
+      }
+      html += '</div>';
+    }
+    else if(q.type==='touchpoint_matrix'){
+      html += '<div data-qid="'+q.id+'">';
+      for(var sc=0; sc<q.scenarios.length; sc++){
+        html += '<div class="touchpoint-scenario">';
+        html += '<div class="touchpoint-title">'+(sc+1)+'. '+esc(q.scenarios[sc])+'</div>';
+        html += '<div class="touchpoint-grid">';
+        var selArr = (answers[q.id+'_'+sc])||[];
+        for(var ci=0; ci<q.channels.length; ci++){
+          var ch = q.channels[ci];
+          var sel = selArr.indexOf(ch)>-1?'selected':'';
+          html += '<div class="option-btn checkbox '+sel+'" onclick="handleTouchpoint(this,\''+q.id+'\','+sc+',\''+escJS(ch)+'\')" style="padding:10px 12px;font-size:13px"><div class="option-indicator" style="width:18px;height:18px"></div><span>'+esc(ch)+'</span></div>';
+        }
+        html += '</div></div>';
+      }
+      html += '</div>';
+    }
+    else if(q.type==='city'){
+      for(var region in q.groups){
+        if(!q.groups.hasOwnProperty(region)) continue;
+        var cities = q.groups[region];
+        html += '<div class="city-group">';
+        html += '<div class="city-group-title">'+esc(region)+'</div>';
+        html += '<div class="city-options">';
+        for(var ci=0; ci<cities.length; ci++){
+          var city = cities[ci];
+          var sel = answers[q.id]===city?'selected':'';
+          html += '<div class="city-chip '+sel+'" onclick="handleCity(this,\''+q.id+'\',\''+escJS(city)+'\')">'+esc(city)+'</div>';
+        }
+        html += '</div></div>';
+      }
+    }
+    else if(q.type==='text'){
+      html += '<input type="text" class="text-input" placeholder="'+esc(q.placeholder||'')+'" value="'+esc(answers[q.id]||'')+'" oninput="handleText(this,\''+q.id+'\')">';
+    }
+
+    html += '<div class="error-msg" id="error-'+q.id+'">请完成此题</div>';
+    html += '</div>';
+  }
+
+  container.innerHTML = html;
+  updateProgress();
+  document.getElementById('backBtn').style.display = currentSection===0?'none':'block';
+  document.getElementById('nextBtn').textContent = currentSection===sections.length-1?'提交问卷':'下一步';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderStars(key,value){
+  var html = '<div class="star-rating">';
+  for(var i=1;i<=5;i++){
+    var active = i<=value?'active':'';
+    html += '<button type="button" class="star-btn '+active+'" onclick="handleStar(this,\''+key+'\','+i+')">&#9733;</button>';
+  }
+  html += '</div><div class="rating-labels"><span>非常不同意</span><span>非常同意</span></div>';
+  return html;
+}
+
+function esc(s){
+  if(s===undefined||s===null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escJS(s){
+  if(s===undefined||s===null) return '';
+  return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'\\r');
+}
+
+// ==================== PROGRESS ====================
+function updateProgress(){
+  var pct = Math.round(((currentSection+1)/sections.length)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+}
+function saveProgress(){
+  localStorage.setItem(PROGRESS_KEY,JSON.stringify({currentSection:currentSection,answers:answers}));
+}
+function loadProgress(){
+  var saved = localStorage.getItem(PROGRESS_KEY);
+  if(saved){
+    try{
+      var data = JSON.parse(saved);
+      currentSection = data.currentSection||0;
+      answers = data.answers||{};
+    }catch(e){}
+  }
+}
+function clearProgress(){
+  localStorage.removeItem(PROGRESS_KEY);
+}
+
+// ==================== SUBMIT ====================
+function submitSurvey(){
+  var submission = {
+    id:'IOC'+Date.now().toString(36).toUpperCase(),
+    timestamp:new Date().toISOString(),
+    answers:JSON.parse(JSON.stringify(answers))
+  };
+  var subs = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  subs.push(submission);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(subs));
+  clearProgress();
+  document.getElementById('submissionId').textContent = submission.id;
+  showPage('thankYouPage');
+}
+
+// ==================== ADMIN ====================
+function loginAdmin(){
+  var pw = document.getElementById('adminPassword').value;
+  if(pw==='ioc2024'){showPage('adminPanel');renderAdmin()}
+  else{alert('密码错误')}
+}
+function renderAdmin(){
+  var subs = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  document.getElementById('totalCount').textContent = subs.length;
+  var today = new Date().toDateString();
+  document.getElementById('todayCount').textContent = subs.filter(function(s){return new Date(s.timestamp).toDateString()===today;}).length;
+
+  var html = '<table class="submissions-table"><thead><tr><th>提交编号</th><th>提交时间</th><th>关系</th><th>居住地区</th><th>操作</th></tr></thead><tbody>';
+  var rev = subs.slice().reverse();
+  for(var i=0;i<rev.length;i++){
+    var sub = rev[i];
+    var date = new Date(sub.timestamp).toLocaleString('zh-CN');
+    var relation = sub.answers.S1==='1'?'患者本人':sub.answers.S1==='2'?'家人/亲属':'朋友';
+    var city = sub.answers.D1||'-';
+    html += '<tr onclick="showDetail(\''+sub.id+'\')"><td>'+sub.id+'</td><td>'+date+'</td><td>'+relation+'</td><td>'+city+'</td><td><button type="button" class="btn-export" onclick="event.stopPropagation();showDetail(\''+sub.id+'\')">查看</button></td></tr>';
+  }
+  html += '</tbody></table>';
+  if(subs.length===0) html = '<p style="text-align:center;color:var(--text-light);padding:40px">暂无数据</p>';
+  document.getElementById('submissionsTable').innerHTML = html;
+}
+function showDetail(id){
+  var subs = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  var sub = null;
+  for(var i=0;i<subs.length;i++) if(subs[i].id===id){sub=subs[i];break;}
+  if(!sub) return;
+  var relationMap = {'1':'患者本人','2':'患者家人/亲属/照顾者','3':'患者朋友'};
+  var decisionMap = {'1':'主要决策者','2':'有参与决定','3':'没有参与决策'};
+  var genderMap = {'1':'男','2':'女'};
+  var ageMap = {'1':'18岁以下','2':'18-30岁','3':'31-45岁','4':'46-60岁','5':'61岁以上'};
+
+  var html = '<div class="modal-overlay" onclick="if(event.target===this)this.remove()">';
+  html += '<div class="modal-content"><div class="modal-title">提交详情 - '+sub.id+'</div>';
+  html += '<div class="detail-grid">';
+  html += '<div class="detail-item"><div class="detail-key">提交时间</div><div class="detail-val">'+new Date(sub.timestamp).toLocaleString('zh-CN')+'</div></div>';
+  html += '<div class="detail-item"><div class="detail-key">与病人关系</div><div class="detail-val">'+(relationMap[sub.answers.S1]||sub.answers.S1)+'</div></div>';
+  html += '<div class="detail-item"><div class="detail-key">决策参与度</div><div class="detail-val">'+(decisionMap[sub.answers.S2]||sub.answers.S2)+'</div></div>';
+  html += '<div class="detail-item"><div class="detail-key">性别</div><div class="detail-val">'+(genderMap[sub.answers.S3]||sub.answers.S3)+'</div></div>';
+  html += '<div class="detail-item"><div class="detail-key">确诊年龄</div><div class="detail-val">'+(ageMap[sub.answers.S4]||sub.answers.S4)+'</div></div>';
+  if(sub.answers.D1) html += '<div class="detail-item"><div class="detail-key">居住地区</div><div class="detail-val">'+sub.answers.D1+'</div></div>';
+  if(sub.answers.D2) html += '<div class="detail-item"><div class="detail-key">当前年龄</div><div class="detail-val">'+(ageMap[sub.answers.D2]||sub.answers.D2)+'</div></div>';
+  if(sub.answers.D3) html += '<div class="detail-item"><div class="detail-key">联系电话</div><div class="detail-val">'+sub.answers.D3+'</div></div>';
+  if(sub.answers.H1) html += '<div class="detail-item"><div class="detail-key">听说过的香港医院</div><div class="detail-val">'+sub.answers.H1.join('、')+'</div></div>';
+  if(sub.answers.H3) html += '<div class="detail-item"><div class="detail-key">曾就诊的医院</div><div class="detail-val">'+sub.answers.H3.join('、')+'</div></div>';
+  html += '</div><div class="modal-actions"><button type="button" class="btn-secondary" onclick="this.closest(\'.modal-overlay\').remove()">关闭</button></div></div></div>';
+  document.body.insertAdjacentHTML('beforeend',html);
+}
+function exportCSV(){
+  var subs = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  if(!subs.length){alert('没有数据可导出');return}
+  var headers = ['提交编号','提交时间','关系','决策参与度','性别','确诊年龄','居住地区','当前年龄','联系电话'];
+  var rows = subs.map(function(s){return [s.id,s.timestamp,s.answers.S1||'',s.answers.S2||'',s.answers.S3||'',s.answers.S4||'',s.answers.D1||'',s.answers.D2||'',s.answers.D3||''];});
+  var csv = [headers.join(',')];
+  for(var i=0;i<rows.length;i++){
+    csv.push(rows[i].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(','));
+  }
+  var blob = new Blob(['\uFEFF'+csv.join('\n')],{type:'text/csv;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'ioc_survey_data_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+function exportJSON(){
+  var subs = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+  if(!subs.length){alert('没有数据可导出');return}
+  var blob = new Blob([JSON.stringify(subs,null,2)],{type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'ioc_survey_data_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+function clearAllData(){
+  if(!confirm('确定要清空所有数据吗？此操作不可恢复！')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderAdmin();
+}
+
+// ==================== INIT ====================
+if(location.search.indexOf('admin=1')>-1){
+  showPage('adminLoginPage');
+}
+</script>
+</body>
+</html>
